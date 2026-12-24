@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d18">
+<title>IMM Loss Calculator</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:#080d18;color:#fff;font-family:Arial,sans-serif}
+.app{max-width:520px;margin:auto}
+h1{font-size:23px}
+.sub{color:#9baac0}
+.panel{background:#111a2b;border:1px solid #34445c;border-radius:20px;padding:18px}
+label{display:block;margin:16px 0 7px;color:#bdc9da;font-weight:bold;font-size:14px}
+input{width:100%;padding:15px;border-radius:14px;border:1px solid #526078;background:#080d18;color:white;font-size:18px}
+.loss{margin-top:20px;padding:17px;background:#103b36;border-radius:15px}
+.loss strong{display:block;font-size:28px;color:#4be0b3;margin-top:8px}
+h2{font-size:18px;margin-top:25px}
+.results{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:#1b2940;border-radius:13px;padding:14px}
+.tile span{display:block;color:#aab8cd;font-size:12px;margin-bottom:12px}
+.tile strong{font-size:22px}
+button{width:100%;padding:15px;margin-top:15px;border-radius:13px;font-size:16px;font-weight:bold}
+#reset{background:transparent;border:1px solid #64748b;color:white}
+#share{background:#397cf0;border:0;color:white}
+#error{color:#ff9999;font-size:13px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="app">
+<h1>⚙️ IMM Production & Loss</h1>
+<p class="sub">Production Performance Calculator</p>
+
+<div class="panel">
+<label>Total Production (Nos.)</label>
+<input id="total" type="number" placeholder="Enter Total Production">
+
+<label>Actual Production (Nos.)</label>
+<input id="actual" type="number" placeholder="Enter Actual Production">
+
+<label>Number of Cavity</label>
+<input id="cavity" type="number" placeholder="Enter Cavity">
+
+<label>Cycle Time (Seconds)</label>
+<input id="cycle" type="number" step="any" placeholder="Enter Cycle Time">
+
+<label>Production Hours</label>
+<input id="hours" type="number" step="any" placeholder="Enter Production Hours">
+
+<div class="loss">
+<div>Automatic Loss Production</div>
+<strong id="lossProduction">— Nos.</strong>
+</div>
+
+<h2>Automatic Results</h2>
+<div class="results">
+<div class="tile">
+<span>Production Time</span>
+<strong id="productionTime">— Hr</strong>
+</div>
+<div class="tile">
+<span>Loss Time</span>
+<strong id="lossTime">— Min</strong>
+</div>
+<div class="tile">
+<span>Loss Hours</span>
+<strong id="lossHours">— Hr</strong>
+</div>
+<div class="tile">
+<span>Loss Percentage</span>
+<strong id="lossPercent">—%</strong>
+</div>
+</div>
+
+<div id="error"></div>
+<button id="reset">↺ Reset</button>
+<button id="share">Share Results</button>
+</div>
+<p class="sub" style="text-align:center;font-size:12px">IMM Production & Loss Calculator</p>
+</div>
+
+<script>
+const ids=['total','actual','cavity','cycle','hours'];
+const el=id=>document.getElementById(id);
+
+function calculate(){
+ const v={};
+ ids.forEach(id=>v[id]=el(id).value===''?null:Number(el(id).value));
+
+ if(ids.some(id=>v[id]===null)){
+  el('error').textContent='Please enter all values.';
+  return;
+ }
+ if(ids.some(id=>!Number.isFinite(v[id])||v[id]<0)||
+ v.cavity===0||v.cycle===0||v.hours===0){
+  el('error').textContent='Please enter valid values.';
+  return;
+ }
+ if(v.actual>v.total){
+  el('error').textContent='Actual Production cannot exceed Total Production.';
+  return;
+ }
+
+ el('error').textContent='';
+ const loss=v.total-v.actual;
+ const minutes=(loss/v.cavity)*v.cycle/60;
+ const hours=minutes/60;
+ const percent=(hours/v.hours)*100;
+
+ el('lossProduction').textContent=loss.toLocaleString('en-IN')+' Nos.';
+ el('productionTime').textContent=v.hours.toFixed(2)+' Hr';
+ el('lossTime').textContent=minutes.toFixed(2)+' Min';
+ el('lossHours').textContent=hours.toFixed(2)+' Hr';
+ el('lossPercent').textContent=percent.toFixed(2)+'%';
+
+ return {v,loss,minutes,hours,percent};
+}
+
+ids.forEach(id=>el(id).addEventListener('input',calculate));
+
+el('reset').onclick=()=>{
+ ids.forEach(id=>el(id).value='');
+ ['lossProduction','productionTime','lossTime','lossHours','lossPercent']
+ .forEach(id=>el(id).textContent='—');
+ el('error').textContent='';
+};
+
+el('share').onclick=async()=>{
+ const r=calculate();
+ if(!r)return;
+ const t=`IMM Production & Loss
+Total Production: ${r.v.total}
+Actual Production: ${r.v.actual}
+Loss Production: ${r.loss}
+Cavity: ${r.v.cavity}
+Cycle Time: ${r.v.cycle} sec
+Production Hours: ${r.v.hours}
+Loss Time: ${r.minutes.toFixed(2)} min
+Loss Hours: ${r.hours.toFixed(2)} hr
+Loss Percentage: ${r.percent.toFixed(2)}%`;
+ try{
+  if(navigator.share) await navigator.share({title:'IMM Calculator',text:t});
+  else {await navigator.clipboard.writeText(t);el('error').textContent='Results copied!';}
+ }catch(e){}
+};
+</script>
+</body>
+</html>
