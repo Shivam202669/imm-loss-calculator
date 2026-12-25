@@ -3,179 +3,257 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IMM Production & Loss Calculator</title>
-
+<meta name="theme-color" content="#0b1220">
+<title>IMM Production Dashboard</title>
 <style>
+:root{
+--bg:#0b1220;--panel:#15243a;--text:#f4f7fb;
+--muted:#9aabc2;--blue:#45a7ff;
+--green:#29c58a;--red:#ff6577;--amber:#ffbd4a;
+}
 *{box-sizing:border-box}
 body{
- margin:0;
- padding:15px;
- background:#10131b;
- color:white;
- font-family:Arial,sans-serif;
+margin:0;padding:18px 14px 28px;
+background:radial-gradient(circle at 10% 0%,#183052,#0b1220 45%);
+color:var(--text);font-family:Arial,sans-serif
 }
-.container{
- max-width:500px;
- margin:auto;
- background:#1c2230;
- padding:20px;
- border-radius:18px;
+.wrap{max-width:520px;margin:auto}
+header{padding:8px 2px 18px}
+.kicker{font-size:11px;letter-spacing:2px;color:var(--blue);font-weight:bold}
+h1{font-size:25px;margin:8px 0 5px}
+.subtitle{font-size:13px;color:var(--muted)}
+.panel{
+background:linear-gradient(145deg,#15243a,#101a2b);
+border:1px solid #263750;border-radius:20px;
+padding:17px;margin:14px 0;
+box-shadow:0 12px 30px #0003
 }
-h2{text-align:center;color:#54b7ff}
-label{
- display:block;
- margin-top:15px;
- color:#cbd5e1;
- font-weight:bold;
-}
+.section-title{font-size:14px;margin:0 0 14px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--blue);margin-right:8px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.full{grid-column:1/-1}
+label{display:block;font-size:12px;color:var(--muted);font-weight:bold;margin-bottom:7px}
 input{
- width:100%;
- padding:14px;
- margin-top:7px;
- border-radius:10px;
- border:1px solid #526078;
- background:#111827;
- color:white;
- font-size:18px;
+width:100%;padding:14px 12px;background:#0b1423;
+border:1px solid #30435e;border-radius:12px;
+color:white;font-size:17px;outline:none
 }
-.results{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:10px;
- margin-top:20px;
+input:focus{border-color:var(--blue)}
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.metric{
+background:#17243a;border:1px solid #293c57;
+border-radius:15px;padding:14px;min-height:88px
 }
-.box{
- background:#30394a;
- padding:15px;
- border-radius:12px;
-}
-.box small{color:#bdc8d8}
-.box h2{
- margin:10px 0 0;
- color:#55c4ff;
- font-size:23px;
-}
-button{
- width:100%;
- padding:14px;
- margin-top:20px;
- border:0;
- border-radius:12px;
- background:#1685e8;
- color:white;
- font-size:17px;
- font-weight:bold;
-}
+.metric small{display:block;color:var(--muted);font-size:11px;font-weight:bold}
+.metric strong{display:block;font-size:21px;margin-top:10px;overflow-wrap:anywhere}
+.blue strong{color:var(--blue)}
+.green strong{color:var(--green)}
+.red strong{color:var(--red)}
+.amber strong{color:var(--amber)}
+.track{height:13px;background:#26364e;border-radius:20px;overflow:hidden;display:flex}
+.okbar{height:100%;background:var(--green);width:0}
+.lossbar{height:100%;background:var(--red);width:0}
+.chart-head{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);margin-bottom:10px}
+.legend{display:flex;gap:16px;margin-top:12px;font-size:11px;color:var(--muted)}
+.legend span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;background:var(--green)}
+.legend span:last-child:before{background:var(--red)}
+.actions{display:flex;gap:10px;margin-top:15px}
+button{border:0;border-radius:12px;padding:14px;font-size:14px;font-weight:bold;flex:1}
+.reset{background:#263750;color:white}
+.share{background:#1689ec;color:white}
+.error{color:var(--red);font-size:12px;margin-top:10px;min-height:16px}
+.note{font-size:11px;color:var(--muted);text-align:center;line-height:1.5}
+@media(max-width:360px){.fields{grid-template-columns:1fr}.full{grid-column:auto}.metric strong{font-size:18px}}
 </style>
 </head>
-
 <body>
-<div class="container">
+<div class="wrap">
 
-<h2>IMM Production & Loss Calculator</h2>
+<header>
+<div class="kicker">PRODUCTION CONTROL</div>
+<h1>IMM Production Dashboard</h1>
+<div class="subtitle">Production • Loss • Time Analysis</div>
+</header>
 
+<section class="panel">
+<h2 class="section-title"><span class="dot"></span>Production Inputs</h2>
+
+<div class="fields">
+<div>
 <label>Total Production (Nos.)</label>
-<input type="number" id="total" placeholder="Enter Total Production">
-
+<input id="total" type="number" min="0" inputmode="decimal" placeholder="e.g. 12000">
+</div>
+<div>
 <label>Actual Production (Nos.)</label>
-<input type="number" id="actual" placeholder="Enter Actual Production">
-
+<input id="actual" type="number" min="0" inputmode="decimal" placeholder="e.g. 11000">
+</div>
+<div>
 <label>Number of Cavity</label>
-<input type="number" id="cavity" placeholder="Enter Cavity">
-
+<input id="cavity" type="number" min="0" inputmode="decimal" placeholder="e.g. 4">
+</div>
+<div>
 <label>Cycle Time (Seconds)</label>
-<input type="number" id="cycle" placeholder="Enter Cycle Time">
-
+<input id="cycle" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 35">
+</div>
+<div class="full">
 <label>Production Hours</label>
-<input type="number" id="hours" placeholder="Enter Production Hours">
-
-<div class="results">
-
-<div class="box">
-<small>Loss Production</small>
-<h2 id="loss">0 Nos.</h2>
+<input id="hours" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 8">
+</div>
 </div>
 
-<div class="box">
-<small>Production Hours</small>
-<h2 id="ph">0.00 Hr</h2>
+<div class="error" id="error"></div>
+<div class="actions">
+<button class="reset" onclick="resetAll()">↻ RESET</button>
+<button class="share" onclick="shareResult()">↗ SHARE REPORT</button>
 </div>
+</section>
 
-<div class="box">
-<small>Loss Time</small>
-<h2 id="lt">0.00 Min</h2>
+<section class="panel">
+<h2 class="section-title"><span class="dot"></span>Result Summary</h2>
+<div class="metric-grid">
+<div class="metric blue">
+<small>LOSS PRODUCTION</small>
+<strong id="loss">0 Nos.</strong>
 </div>
-
-<div class="box">
-<small>Loss Hours</small>
-<h2 id="lh">0.00 Hr</h2>
+<div class="metric green">
+<small>ACTUAL PRODUCTION</small>
+<strong id="ap">0 Nos.</strong>
 </div>
-
-<div class="box">
-<small>Loss Percentage</small>
-<h2 id="lp">0.00%</h2>
+<div class="metric red">
+<small>LOSS TIME</small>
+<strong id="lt">0.00 Min</strong>
 </div>
-
-<div class="box">
-<small>Actual Production</small>
-<h2 id="ap">0 Nos.</h2>
+<div class="metric amber">
+<small>LOSS HOURS</small>
+<strong id="lh">0.00 Hr</strong>
 </div>
-
+<div class="metric blue">
+<small>PRODUCTION HOURS</small>
+<strong id="ph">0.00 Hr</strong>
 </div>
+<div class="metric red">
+<small>LOSS PERCENTAGE</small>
+<strong id="lp">0.00%</strong>
+</div>
+</div>
+</section>
 
-<button onclick="resetAll()">RESET</button>
+<section class="panel">
+<h2 class="section-title"><span class="dot"></span>Production Overview</h2>
+<div class="chart-head">
+<span>Actual vs Loss Production</span>
+<strong id="totalLabel">Total: 0 Nos.</strong>
+</div>
+<div class="track">
+<div class="okbar" id="okbar"></div>
+<div class="lossbar" id="lossbar"></div>
+</div>
+<div class="legend">
+<span>Actual Production</span>
+<span>Loss Production</span>
+</div>
+<p class="note" id="ratioText">Enter production values to view the production split.</p>
+</section>
+
+<p class="note">IMM Production & Loss Calculator • Works offline</p>
 </div>
 
 <script>
-function calculate(){
- const total = Number(document.getElementById('total').value);
- const actual = Number(document.getElementById('actual').value);
- const cavity = Number(document.getElementById('cavity').value);
- const cycle = Number(document.getElementById('cycle').value);
- const hours = Number(document.getElementById('hours').value);
+const ids=['total','actual','cavity','cycle','hours'];
 
- const valid = total >= 0 && actual >= 0 &&
- cavity > 0 && cycle > 0 && hours > 0;
-
- if(!valid || actual > total){
-  document.getElementById('loss').innerText =
-   actual > total ? 'Invalid' : '0 Nos.';
-  return;
- }
-
- const loss = total - actual;
- const lossHours = (loss / cavity * cycle) / 3600;
- const lossMinutes = lossHours * 60;
- const percentage = (lossHours / hours) * 100;
-
- document.getElementById('loss').innerText =
- loss.toLocaleString() + ' Nos.';
-
- document.getElementById('ph').innerText =
- hours.toFixed(2) + ' Hr';
-
- document.getElementById('lt').innerText =
- lossMinutes.toFixed(2) + ' Min';
-
- document.getElementById('lh').innerText =
- lossHours.toFixed(2) + ' Hr';
-
- document.getElementById('lp').innerText =
- percentage.toFixed(2) + '%';
-
- document.getElementById('ap').innerText =
- actual.toLocaleString() + ' Nos.';
+function fmt(n){
+return Number(n).toLocaleString('en-IN',{maximumFractionDigits:2});
 }
 
-document.querySelectorAll('input').forEach(input=>{
- input.addEventListener('input',calculate);
+function showZero(){
+document.getElementById('loss').textContent='0 Nos.';
+document.getElementById('ap').textContent='0 Nos.';
+document.getElementById('lt').textContent='0.00 Min';
+document.getElementById('lh').textContent='0.00 Hr';
+document.getElementById('ph').textContent='0.00 Hr';
+document.getElementById('lp').textContent='0.00%';
+document.getElementById('totalLabel').textContent='Total: 0 Nos.';
+document.getElementById('okbar').style.width='0%';
+document.getElementById('lossbar').style.width='0%';
+document.getElementById('ratioText').textContent='Enter production values to view the production split.';
+}
+
+function calculate(){
+let v={};
+ids.forEach(id=>{
+let value=document.getElementById(id).value;
+v[id]=value===''?null:Number(value);
 });
 
-function resetAll(){
- document.querySelectorAll('input').forEach(i=>i.value='');
- calculate();
+let error=document.getElementById('error');
+
+if(Object.values(v).some(x=>x===null)){
+error.textContent='Please enter all values.';
+showZero();
+return;
 }
 
+if(Object.values(v).some(x=>!Number.isFinite(x)||x<0)||
+v.cavity<=0||v.cycle<=0||v.hours<=0||v.actual>v.total){
+error.textContent=v.actual>v.total?
+'Actual Production cannot be greater than Total Production.':
+'Enter valid values. Cavity, Cycle Time and Hours must be greater than zero.';
+showZero();
+return;
+}
+
+error.textContent='';
+
+let loss=v.total-v.actual;
+let lossHours=(loss/v.cavity*v.cycle)/3600;
+let lossMinutes=lossHours*60;
+let percentage=(lossHours/v.hours)*100;
+
+document.getElementById('loss').textContent=fmt(loss)+' Nos.';
+document.getElementById('ap').textContent=fmt(v.actual)+' Nos.';
+document.getElementById('lt').textContent=lossMinutes.toFixed(2)+' Min';
+document.getElementById('lh').textContent=lossHours.toFixed(2)+' Hr';
+document.getElementById('ph').textContent=v.hours.toFixed(2)+' Hr';
+document.getElementById('lp').textContent=percentage.toFixed(2)+'%';
+document.getElementById('totalLabel').textContent='Total: '+fmt(v.total)+' Nos.';
+
+let actualPct=v.total===0?0:(v.actual/v.total)*100;
+let lossPct=v.total===0?0:(loss/v.total)*100;
+
+document.getElementById('okbar').style.width=actualPct+'%';
+document.getElementById('lossbar').style.width=lossPct+'%';
+document.getElementById('ratioText').textContent=
+'Actual: '+actualPct.toFixed(1)+'% • Loss: '+lossPct.toFixed(1)+'%';
+}
+
+function resetAll(){
+ids.forEach(id=>document.getElementById(id).value='');
+document.getElementById('error').textContent='';
+calculate();
+}
+
+function shareResult(){
+let report=
+'IMM PRODUCTION REPORT\n'+
+'Total Production: '+document.getElementById('total').value+'\n'+
+'Actual Production: '+document.getElementById('actual').value+'\n'+
+'Loss Production: '+document.getElementById('loss').textContent+'\n'+
+'Loss Time: '+document.getElementById('lt').textContent+'\n'+
+'Loss Hours: '+document.getElementById('lh').textContent+'\n'+
+'Loss Percentage: '+document.getElementById('lp').textContent;
+
+if(navigator.share){
+navigator.share({title:'IMM Production Report',text:report}).catch(()=>{});
+}else if(navigator.clipboard){
+navigator.clipboard.writeText(report).then(()=>alert('Report copied.'));
+}else{
+alert(report);
+}
+}
+
+ids.forEach(id=>{
+document.getElementById(id).addEventListener('input',calculate);
+});
 calculate();
 </script>
 </body>
